@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.exam.mapper.QuestionMapper">
+
+    <!--分页查询题目列表    -->
+    <resultMap id="questionMap" type="com.atguigu.exam.entity.Question">
+        <!--第一层： question的属性-->
+        <!--主键属性-->
+        <id column="id" property="id"/>
+        
+        <!--  非主键列可以省略，但是有嵌套需要开启自动深层映射 ful -->
+        <!--<result column="title" property="title"/>-->
+        
+        <!--对一：答案-->
+        <association property="answer" javaType="com.atguigu.exam.entity.QuestionAnswer">
+            <id column="qa_id" property="id"/>
+            <result column="qa_create_time" property="createTime"/>
+            <result column="qa_update_time" property="updateTime"/>
+            <result column="qa_is_deleted" property="isDeleted"/>
+        </association>
+
+        <!--对多：选项  分步查询，触发第二次查询
+                column -> 向下传递的列名（当前查询结果中，向下传递的列名）
+                select -> 触发的第二次查询 mapper 的全限符.方法名
+        -->
+        <collection property="choices" ofType="com.atguigu.exam.entity.QuestionChoice"
+            column="id" select="com.atguigu.exam.mapper.QuestionChoiceMapper.selectListByQuestionId"
+        />
+        <!-- 下一层映射-->
+    </resultMap>
+
+    <select id="selectQuestionPage" resultMap = "questionMap">
+        select
+            qs.*,
+            qa.id qa_id,
+            qa.question_id,
+            qa.answer,
+            qa.keywords,
+            qa.create_time qa_creat_time,
+            qa.update_time qa_update_time,
+            qa.is_deleted qa_is_deleted
+        from questions qs
+            LEFT JOIN question_answers qa on qs.id = qa.question_id
+        where qa.is_deleted=0 and qs.is_deleted = 0
+        <if test="queryVo.categoryId !=null">
+            and qs.category_id = #{queryVo.categoryId}
+        </if>
+        <if test="queryVo.difficulty !=null and queryVo.difficulty != ''">
+            and qs.difficulty = #{queryVo.difficulty}
+        </if>
+        <if test="queryVo.type !=null and queryVo.type !=''">
+            and qs.type = #{queryVo.type}
+        </if>
+        <if test="queryVo.keyword !=null and queryVo.keyword !=''">
+            and qs.title like concat('%',#{queryVo.keyword},'%')
+        </if>
+        ORDER BY qs.create_time DESC
+    </select>
+
+
+
+
+    <resultMap id="questionDetailMap" type="com.atguigu.exam.entity.Question">
+        <!-- question自身信息赋值 +paper_score -->
+        <id column="id" property="id"/>
+        <association property="answer" javaType="com.atguigu.exam.entity.QuestionAnswer">
+            <id column="qas_id" property="id"/>
+            <result column="qas_question_id" property="questionId"/>
+            <result column="qas_create_time" property="createTime"/>
+            <result column="qas_update_time" property="updateTime"/>
+        </association>
+        <!-- 判断题和简答题需要判断 qcs_id 是否为空 -->
+        <collection property="choices" ofType="com.atguigu.exam.entity.QuestionChoice" notNullColumn="qcs_id">
+            <id column="qcs_id" property="id"/>
+            <result column="qcs_question_id" property="questionId"/>
+            <result column="qcs_create_time" property="createTime"/>
+            <result column="qcs_update_time" property="updateTime"/>
+        </collection>
+    </resultMap>
+
+    <!--多表结果映射
+        resultType = 直接自动映射 自动映射第一层属性
+        resultMap = 自定义映射
+    -->
+    <select id="selectQuestionByPaperId" resultMap="questionDetailMap">
+        SELECT pq.score        paper_score,
+               qs.*,
+               qas.id          qas_id,
+               qas.question_id qas_question_id,
+               qas.answer,
+               qas.keywords,
+               qas.create_time qas_creat_time,
+               qas.update_time qas_update_time,
+               qcs.id          qcs_id,
+               qcs.question_id qcs_question_id,
+               qcs.content,
+               qcs.is_correct,
+               qcs.sort,
+               qcs.create_time qcs_creat_time,
+               qcs.update_time qcs_update_time
+        from paper_question pq
+                 JOIN questions qs ON pq.question_id = qs.id
+                 JOIN question_answers qas on qas.question_id = qs.id
+                 LEFT JOIN question_choices qcs on qcs.question_id = qs.id and qcs.is_deleted = 0
+        where pq.paper_id = #{paperId}
+          and pq.is_deleted = 0
+          and qs.is_deleted = 0
+          and qas.is_deleted = 0
+        order by qcs.sort ASC;
+    </select>
+</mapper>

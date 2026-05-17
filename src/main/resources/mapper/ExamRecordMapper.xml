@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.exam.mapper.ExamRecordMapper">
+
+
+
+    <select id="queryRank" resultType="com.atguigu.exam.vo.ExamRankingVO">
+        SELECT
+            ers.id,
+            ers.student_name,
+            ers.score,
+            ers.exam_id,
+            ppr.`name` paper_name,
+            ppr.total_score paper_total_score,
+            ers.start_time,
+            ers.end_time,
+            TIMESTAMPDIFF(MINUTE,ers.start_time,ers.end_time) duration
+        FROM exam_records ers
+                 JOIN paper ppr on ers.exam_id =ppr.id
+        WHERE ers.`status`= '已批阅' and ers.is_deleted = 0
+          and ppr.is_deleted = 0
+          <if test="paperId != null">
+              and ppr.id = #{paperId}
+          </if>
+        ORDER BY ers.score DESC ,duration asc
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit};
+        </if>
+    </select>
+</mapper>

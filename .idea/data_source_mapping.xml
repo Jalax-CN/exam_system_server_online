@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/1189e6b8-117c-4d22-9607-f4e909fd2d6d/console.sql" value="1189e6b8-117c-4d22-9607-f4e909fd2d6d" />
+    <file url="file://$PROJECT_DIR$/src/main/java/com/atguigu/exam/mapper/QuestionChoiceMapper.java" value="d6b6d58f-105f-44ad-bdba-80af9c29c057" />
+    <file url="file://$PROJECT_DIR$/src/main/java/com/atguigu/exam/mapper/QuestionMapper.java" value="d6b6d58f-105f-44ad-bdba-80af9c29c057" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/mapper/ExamRecordMapper.xml" value="d6b6d58f-105f-44ad-bdba-80af9c29c057" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/mapper/QuestionMapper.xml" value="d6b6d58f-105f-44ad-bdba-80af9c29c057" />
+  </component>
+</project>
