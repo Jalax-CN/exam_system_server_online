@@ -1,0 +1,56 @@
+server:
+  port: 8080
+
+
+spring:
+  # Jackson配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+  # mysql数据库配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver  # MySQL驱动
+    url: jdbc:mysql://localhost:3306/exam_system_online?useUnicode=true&characterEncoding=utf8&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai  # 数据库连接URL
+    username: root    # 数据库用户名
+    password: 123456  # 数据库密码
+  servlet:
+    multipart:
+      max-file-size: 10MB #上传文件最大大小
+      max-request-size: 20MB #最大请求大小
+  # Redis配置
+  data:
+    redis:
+      host: 192.168.100.128
+      port: 6380
+
+# MyBatis Plus配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # SQL日志输出
+    auto-mapping-behavior: full # 自动映射
+  global-config:
+    db-config:
+      logic-delete-field: isDelete  # 逻辑删除字段
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Minio 配置
+minio:
+  end-point: http://192.168.100.128:9000
+  access-key: admin
+  secret-key: 123456789
+  bucket-name: onlinebucket
+
+# 日志配置
+logging:
+  level:
+    root: info
+
+# langchain4j配置
+langchain4j:
+  community:
+    dashscope:
+      chat-model:
+        api-key: ${QWEN_API_KEY}
+        model-name: qwen-plus
+
